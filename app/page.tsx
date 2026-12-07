@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Mail, Download, ArrowUpRight } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SiteHeader } from "@/components/site-header";
+import { Reveal } from "@/components/reveal";
 import Link from "next/link";
 import { techStackCategories } from "@/data/tech-stack";
 import { projects } from "@/data/projects";
@@ -24,102 +25,52 @@ const socialLinks = [
 ];
 
 const display = { fontFamily: "var(--font-display)" };
-const mono = { fontFamily: "var(--font-mono)" };
 
-function Blob({ className, duration = 10 }: { className: string; duration?: number }) {
+function StatusBadge() {
   return (
-    <motion.div
-      className={`absolute rounded-full bg-[var(--accent)] blur-3xl ${className}`}
-      style={{ opacity: 0.18 }}
-      animate={{ y: [0, 24, 0], x: [0, 16, 0] }}
-      transition={{ duration, repeat: Infinity, ease: "easeInOut" }}
-    />
-  );
-}
-
-function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p style={mono} className="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-[var(--accent)]">
-      {children}
+    <p className="text-sm font-bold uppercase leading-tight text-[var(--accent)]">
+      open to new opportunities
     </p>
   );
 }
 
-function StatusBadge() {
-  return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-1.5">
-      <span className="relative flex h-2 w-2">
-        <span className="status-dot absolute inline-flex h-2 w-2 rounded-full bg-[var(--signal)]" />
-      </span>
-      <span style={mono} className="text-xs font-medium">open to new opportunities</span>
-    </div>
-  );
-}
-
 export default function Home() {
-  return (
-    <div className="relative min-h-screen">
-      <Blob className="left-[-8%] top-[-4%] h-80 w-80" duration={11} />
-      <Blob className="right-[-6%] top-[20%] h-64 w-64" duration={9} />
+  const reducedMotion = useReducedMotion();
 
-      <header className="sticky top-0 z-20 border-b border-[var(--hairline)] bg-[var(--bg)]/85 backdrop-blur">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <span style={display} className="text-lg font-bold tracking-tight">
-            Jusar <span className="text-[var(--accent)]">Culpable</span>
-          </span>
-          <div className="flex items-center gap-6">
-            <div className="hidden gap-6 text-sm font-medium sm:flex">
-              <a href="#about" className="hover:text-[var(--accent)]">About</a>
-              <a href="#work" className="hover:text-[var(--accent)]">Work</a>
-              <a href="#contact" className="hover:text-[var(--accent)]">Contact</a>
-            </div>
-            <ThemeToggle />
-          </div>
-        </nav>
-      </header>
+  return (
+    <div className="portfolio-shell relative min-h-screen">
+
+      <SiteHeader />
 
       <main className="relative z-10 mx-auto max-w-6xl px-6">
         {/* Hero */}
-        <section className="grid grid-cols-1 items-center gap-14 py-20 md:grid-cols-[1.1fr_0.9fr] lg:py-28">
+        <section className="hero-stage grid grid-cols-1 items-center gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(300px,36%)] lg:py-20">
           <div>
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <motion.div initial={reducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
               <StatusBadge />
             </motion.div>
             <motion.h1
               style={display}
-              initial={{ opacity: 0, y: 24 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 32 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="mt-6 text-6xl font-bold leading-[1.02] tracking-tight sm:text-7xl"
+              transition={{ duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="hero-title mt-8"
             >
               Jusar
               <br />
               Culpable
             </motion.h1>
             <motion.p
-              initial={{ opacity: 0, y: 24 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="mt-6 max-w-md text-lg leading-relaxed text-[var(--muted)]"
+              className="mt-8 max-w-xl text-xl leading-relaxed text-[var(--ink)]"
             >
               Mid Level Full Stack Web Developer building fast, modern web apps with Next.js,
               WordPress, Shopify, and Webflow from Cebu, Philippines.
             </motion.p>
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
               className="mt-8 flex flex-wrap gap-4"
@@ -128,7 +79,7 @@ export default function Home() {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 href="mailto:jaxsar.culpable@gmail.com"
-                className="flex items-center gap-2 rounded-lg bg-[var(--ink)] px-6 py-3.5 text-sm font-semibold text-[var(--bg)] transition hover:bg-[var(--accent)]"
+                className="flex items-center gap-2 bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[var(--bg)] transition hover:opacity-80"
               >
                 <Mail size={16} />
                 Send Email
@@ -138,7 +89,7 @@ export default function Home() {
                 whileTap={{ scale: 0.97 }}
                 href="/Jusar Culpable Resume.pdf"
                 download
-                className="flex items-center gap-2 rounded-lg border border-[var(--hairline)] px-6 py-3.5 text-sm font-semibold transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="flex items-center gap-2 border border-[var(--hairline)] px-6 py-3.5 text-sm font-semibold transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 <Download size={16} />
                 Download CV
@@ -147,23 +98,41 @@ export default function Home() {
           </div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, rotate: -3 }}
-            animate={{ opacity: 1, scale: 1, rotate: -2 }}
-            whileHover={{ rotate: 0, scale: 1.02 }}
-            transition={{ duration: 0.6, type: "spring" }}
-            className="relative mx-auto w-full max-w-[400px] md:max-w-[350px]"
+            initial={reducedMotion ? false : { opacity: 0, scale: 1.035 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+            className="relative mx-auto w-full max-w-[420px] lg:max-w-none"
           >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] shadow-xl">
+            <div className="relative aspect-[4/5] overflow-hidden bg-[var(--surface)]">
               <Image src="/head-shot-v2.png" alt="Jusar Culpable" fill className="object-cover" />
             </div>
           </motion.div>
         </section>
 
+        <section id="work" className="contact-sheet py-10" aria-labelledby="work-heading">
+          <div className="mb-5 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+            <div><h2 id="work-heading" className="section-title">Selected work</h2><p className="mt-2 text-sm">{projects.length} projects</p></div>
+            <Link href="/projects" className="text-sm font-semibold text-[var(--accent)] hover:underline">Browse all projects <ArrowUpRight size={14} className="inline" /></Link>
+          </div>
+          <div className="sheet-grid">
+            {projects.slice(0, 12).map((project, index) => (
+              <Reveal key={project.slug} delay={(index % 6) * 0.045} variant="image">
+              <a href={project.url} target="_blank" rel="noopener noreferrer" className="sheet-item group" aria-label={`View ${project.title}`}>
+                <span className="sheet-image relative block overflow-hidden">
+                  <Image src={project.image} alt="" fill sizes="(max-width: 600px) 45vw, (max-width: 1000px) 23vw, 16vw" className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />
+                </span>
+                <span className="mt-2 block truncate text-xs font-medium group-hover:text-[var(--accent)]">{project.title}</span>
+              </a>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
         {/* About */}
-        <section id="about" className="py-16">
+        <section id="about" className="py-20">
           <Reveal>
-            <Eyebrow>About</Eyebrow>
-            <p style={display} className="max-w-2xl text-3xl font-semibold leading-snug sm:text-4xl">
+            <h2 className="mb-6 text-base font-semibold">About</h2>
+            <p style={display} className="section-title max-w-4xl">
               Mid-level Full Stack Developer with nearly 4 years shipping production web apps.
             </p>
           </Reveal>
@@ -188,10 +157,10 @@ export default function Home() {
         </section>
 
         {/* Tech Stack */}
-        <section id="stack" className="py-16">
+        <section id="stack" className="py-20">
           <Reveal>
             <div className="flex items-center justify-between">
-              <Eyebrow>Tech Stack</Eyebrow>
+              <h2 className="section-title">Tech Stack</h2>
               <Link
                 href="/tech-stack"
                 className="flex items-center gap-1 text-sm font-semibold text-[var(--accent)] hover:underline"
@@ -205,20 +174,19 @@ export default function Home() {
           <div className="mt-6 space-y-8">
             {techStackCategories.slice(0, 3).map((group, gi) => (
               <Reveal key={group.category} delay={gi * 0.05}>
-                <h3 style={mono} className="mb-3 text-xs font-medium uppercase tracking-[0.15em] text-[var(--muted)]">
+                <h3 className="mb-4 text-base font-semibold">
                   {group.category}
                 </h3>
                 <div className="flex flex-wrap gap-2.5">
                   {group.items.map((tech, i) => (
                     <motion.span
                       key={tech}
-                      initial={{ opacity: 0, y: 6 }}
+                      initial={reducedMotion ? false : { opacity: 0, y: 6 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.3, delay: i * 0.02 }}
-                      whileHover={{ borderColor: "var(--accent)", color: "var(--accent)" }}
-                      style={mono}
-                      className="cursor-default rounded-md border border-[var(--hairline)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium transition"
+                      whileHover={{ color: "var(--accent)" }}
+                      className="tech-pill cursor-default px-4 py-2.5 text-sm font-medium transition"
                     >
                       {tech}
                     </motion.span>
@@ -230,22 +198,22 @@ export default function Home() {
         </section>
 
         {/* Experience */}
-        <section className="py-16">
+        <section id="experience" className="py-20">
           <Reveal>
-            <Eyebrow>Experience</Eyebrow>
+            <h2 className="section-title">Experience</h2>
           </Reveal>
           <div className="mt-6 space-y-3">
             {experience.map((item, i) => (
               <Reveal key={item.title} delay={i * 0.06}>
                 <motion.div
                   whileHover={{ x: 4 }}
-                  className="flex flex-col justify-between gap-2 rounded-xl border border-[var(--hairline)] bg-[var(--surface)] px-6 py-5 sm:flex-row sm:items-center"
+                  className="experience-row flex flex-col justify-between gap-2 py-6 sm:flex-row sm:items-center"
                 >
                   <div>
                     <p className="font-semibold">{item.title}</p>
                     <p className="text-sm text-[var(--muted)]">{item.place}</p>
                   </div>
-                  <span style={mono} className="w-fit text-xs font-medium text-[var(--accent)]">
+                  <span className="w-fit text-sm font-medium text-[var(--accent)]">
                     {item.years}
                   </span>
                 </motion.div>
@@ -254,85 +222,24 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Projects */}
-        <section id="work" className="py-16">
-          <Reveal>
-            <div className="flex items-center justify-between">
-              <Eyebrow>Projects</Eyebrow>
-              <Link
-                href="/projects"
-                className="flex items-center gap-1 text-sm font-semibold text-[var(--accent)] hover:underline"
-              >
-                View All
-                <ArrowUpRight size={14} />
-              </Link>
-            </div>
-          </Reveal>
-          <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-3">
-            {projects.slice(0, 3).map((project, i) => (
-              <Reveal key={project.slug} delay={i * 0.08}>
-                <motion.a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ y: -6 }}
-                  className="group block"
-                >
-                  <div className="relative aspect-video overflow-hidden rounded-xl border border-[var(--hairline)]">
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      className="object-cover transition duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/20 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                      <p style={mono} className="mb-2 text-[10px] font-medium uppercase tracking-wide text-white/70">
-                        Used:
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded border border-white/30 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-3 flex items-start justify-between">
-                    <div>
-                      <h3 className="font-semibold">{project.title}</h3>
-                      <p className="mt-1 text-sm text-[var(--muted)]">{project.description}</p>
-                    </div>
-                    <ArrowUpRight size={16} className="mt-1 shrink-0 text-[var(--muted)] transition group-hover:text-[var(--accent)]" />
-                    </div>
-                  </motion.a>
-                </Reveal>
-              ))}
-          </div>
-        </section>
-
         {/* Contact */}
         <section id="contact" className="py-20">
           <Reveal>
-            <div className="relative overflow-hidden rounded-2xl bg-[var(--ink)] px-8 py-16 text-center sm:px-16">
-              <Blob className="left-[-10%] top-[-15%] h-60 w-60" duration={9} />
+            <div className="contact-panel relative overflow-hidden px-8 py-16 text-left sm:px-16">
               <div className="relative">
-                <h2 style={display} className="mx-auto max-w-2xl text-4xl font-bold leading-tight text-[var(--bg)] sm:text-5xl">
+                <h2 style={display} className="section-title max-w-3xl">
                   Have a project in mind? Let&apos;s build it.
                 </h2>
                 <motion.a
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.97 }}
                   href="mailto:jaxsar.culpable@gmail.com"
-                  className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-8 py-4 text-sm font-semibold text-white"
+                  className="contact-button mt-8 inline-flex items-center gap-2 px-8 py-4 text-sm font-semibold"
                 >
                   <Mail size={18} />
                   jaxsar.culpable@gmail.com
                 </motion.a>
-                <div className="mt-8 flex justify-center gap-6 text-sm font-medium text-[var(--bg)]/70">
+                <div className="mt-12 flex flex-wrap gap-6 text-sm font-medium">
                   {socialLinks.map((link) => (
                     <a key={link.label} href={link.href} className="hover:text-[var(--bg)]">
                       {link.label}

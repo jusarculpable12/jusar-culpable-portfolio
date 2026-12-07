@@ -1,187 +1,80 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowLeft, Search, X } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
+import { SiteHeader } from "@/components/site-header";
+import { Reveal } from "@/components/reveal";
 import { projects } from "@/data/projects";
-import { ThemeToggle } from "@/components/theme-toggle";
 
-const display = { fontFamily: "var(--font-display)" };
-const mono = { fontFamily: "var(--font-mono)" };
-
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 8;
 
 export default function ProjectsPage() {
   const [search, setSearch] = useState("");
-  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [activeTag, setActiveTag] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-
-  const allTags = useMemo(() => {
-    const set = new Set<string>();
-    projects.forEach((p) => p.tags.forEach((t) => set.add(t)));
-    return Array.from(set).sort();
-  }, []);
-
+  const tags = useMemo(() => [...new Set(projects.flatMap((project) => project.tags))].sort(), []);
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return projects.filter((p) => {
-      const matchesSearch =
-        query === "" ||
-        p.title.toLowerCase().includes(query) ||
-        p.tags.some((t) => t.toLowerCase().includes(query));
-      const matchesTag = !activeTag || p.tags.includes(activeTag);
-      return matchesSearch && matchesTag;
-    });
+    return projects.filter((project) =>
+      (!activeTag || project.tags.includes(activeTag)) &&
+      (!query || [project.title, project.description, ...project.tags].some((text) => text.toLowerCase().includes(query)))
+    );
   }, [search, activeTag]);
-
-  // Reset pagination whenever the search or filter changes
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [search, activeTag]);
-
-  const visibleProjects = filtered.slice(0, visibleCount);
-  const hasMore = visibleCount < filtered.length;
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-[var(--hairline)] bg-[var(--bg)]/85 backdrop-blur">
-        <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]"
-          >
-            <ArrowLeft size={16} />
-            Back to Home
-          </Link>
-          <ThemeToggle />
-        </nav>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-6 py-16">
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          style={display}
-          className="text-4xl font-bold tracking-tight sm:text-5xl"
-        >
-          Projects
-        </motion.h1>
-
-        {/* Search */}
-        <div className="mt-10 flex items-center gap-2 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] px-4 py-3">
-          <Search size={16} className="text-[var(--muted)]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by project name or technology..."
-            className="w-full bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch("")}
-              aria-label="Clear search"
-              className="text-[var(--muted)] hover:text-[var(--ink)]"
-            >
-              <X size={16} />
-            </button>
-          )}
+    <div className="portfolio-page projects-page min-h-screen">
+      <SiteHeader />
+      <main className="mx-auto max-w-6xl px-6 pb-28">
+        <div className="page-intro page-enter grid gap-8 py-16 lg:grid-cols-[1fr_300px] lg:items-end lg:py-24">
+          <div>
+            <p className="mb-5 text-sm font-semibold text-[var(--accent)]">The work / {projects.length} projects</p>
+            <h1>Projects</h1>
+          </div>
+          <p className="max-w-xs text-base leading-relaxed text-[var(--muted)]">Websites and digital experiences built across different platforms and technologies.</p>
         </div>
-
-        {/* Filter chips */}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTag(null)}
-            className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
-              activeTag === null
-                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                : "border-[var(--hairline)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            }`}
-          >
-            All
-          </button>
-          {allTags.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-              style={mono}
-              className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
-                activeTag === tag
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                  : "border-[var(--hairline)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              }`}
-            >
-              {tag}
-            </button>
-          ))}
+        <div className="project-controls flex flex-col gap-4 py-6 sm:flex-row sm:items-center" role="search">
+          <label className="flex min-w-0 flex-1 items-center gap-3 bg-[var(--surface)] px-4 py-3">
+            <Search size={18} aria-hidden="true" className="shrink-0 text-[var(--muted)]" />
+            <span className="sr-only">Search projects</span>
+            <input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setVisibleCount(PAGE_SIZE); }} placeholder="Search projects or technologies" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]" />
+            {search && <button type="button" onClick={() => { setSearch(""); setVisibleCount(PAGE_SIZE); }} aria-label="Clear search" className="text-[var(--muted)] hover:text-[var(--accent)]"><X size={18} /></button>}
+          </label>
+          <label className="flex items-center gap-3 bg-[var(--surface)] px-4 py-3 text-sm">
+            <span className="shrink-0 font-semibold">Technology</span>
+            <select value={activeTag} onChange={(event) => { setActiveTag(event.target.value); setVisibleCount(PAGE_SIZE); }} className="min-w-0 flex-1 cursor-pointer bg-transparent text-[var(--ink)] outline-none sm:max-w-[180px]">
+              <option value="">All</option>
+              {tags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
+            </select>
+          </label>
         </div>
-
-        <p className="mt-4 text-sm text-[var(--muted)]">
-          {filtered.length} {filtered.length === 1 ? "project" : "projects"} found
-        </p>
-
-        {/* Grid */}
-        {visibleProjects.length === 0 ? (
-          <div className="mt-16 text-center text-[var(--muted)]">
-            No projects match that search or filter.
+        <p className="py-6 text-sm text-[var(--muted)]" aria-live="polite">Showing {Math.min(visibleCount, filtered.length)} of {filtered.length} {filtered.length === 1 ? "project" : "projects"}</p>
+        {filtered.length === 0 ? (
+          <div className="bg-[var(--surface)] px-8 py-20 text-center">
+            <p className="text-lg">No projects match your search.</p>
+            <button type="button" onClick={() => { setSearch(""); setActiveTag(""); setVisibleCount(PAGE_SIZE); }} className="mt-5 font-semibold text-[var(--accent)] underline underline-offset-4">Clear filters</button>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleProjects.map((project, i) => (
-            <motion.a
-                key={project.slug}
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: (i % PAGE_SIZE) * 0.05 }}
-                className="group block"
-                >
-                <div className="relative aspect-video overflow-hidden rounded-xl border border-[var(--hairline)]">
-                    <Image
-                    src={project.image}
-                    alt={project.title}
-                    fill
-                    className="object-cover transition duration-500 group-hover:scale-105"
-                    />
+          <div className="project-index grid gap-x-6 gap-y-14 md:grid-cols-2">
+            {filtered.slice(0, visibleCount).map((project, index) => (
+              <Reveal key={project.slug} delay={(index % 2) * 0.09} variant="image">
+              <a href={project.url} target="_blank" rel="noopener noreferrer" className="project-entry group block min-w-0">
+                <div className="project-image relative aspect-[16/10] overflow-hidden bg-[var(--surface)]">
+                  <Image src={project.image} alt={`${project.title} website preview`} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.025]" />
                 </div>
-                <h3 className="mt-3 font-semibold transition group-hover:text-[var(--accent)]">{project.title}</h3>
-                <p className="mt-1 text-sm text-[var(--muted)]">{project.description}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                    {project.tags.map((tag) => (
-                    <span
-                        key={tag}
-                        style={mono}
-                        className="rounded border border-[var(--hairline)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted)]"
-                    >
-                        {tag}
-                    </span>
-                    ))}
+                <div className="mt-5 flex items-start justify-between gap-4">
+                  <div><h2 className="text-xl font-semibold transition-colors group-hover:text-[var(--accent)]">{project.title}</h2><p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{project.description}</p></div>
+                  <ArrowUpRight aria-hidden="true" size={20} className="shrink-0 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
                 </div>
-                </motion.a>
+                <p className="mt-4 text-xs leading-relaxed text-[var(--muted)]">{project.tags.join(" / ")}</p>
+              </a>
+              </Reveal>
             ))}
           </div>
         )}
-
-        {/* Load more */}
-        {hasMore && (
-          <div className="mt-10 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-              className="rounded-lg border border-[var(--hairline)] px-6 py-3 text-sm font-semibold transition hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
-            >
-              Load more
-            </button>
-          </div>
-        )}
+        {visibleCount < filtered.length && <div className="mt-16 text-center"><button type="button" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)} className="bg-[var(--accent)] px-8 py-4 text-sm font-bold text-[var(--bg)] transition-opacity hover:opacity-80">Load more projects</button></div>}
+        <div className="mt-24 text-sm text-[var(--muted)]"><Link href="/" className="hover:text-[var(--accent)]">← Back to home</Link></div>
       </main>
     </div>
   );

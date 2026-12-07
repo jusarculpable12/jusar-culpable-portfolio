@@ -1,67 +1,40 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { SiteHeader } from "@/components/site-header";
+import { Reveal } from "@/components/reveal";
 import { techStackCategories } from "@/data/tech-stack";
-import { ThemeToggle } from "@/components/theme-toggle";
-
-const display = { fontFamily: "var(--font-display)" };
-const mono = { fontFamily: "var(--font-mono)" };
 
 export default function TechStackPage() {
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-[var(--hairline)] bg-[var(--bg)]/85 backdrop-blur">
-        <nav className="mx-auto flex max-w-4xl items-center justify-between px-6 py-5">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]"
-          >
-            <ArrowLeft size={16} />
-            Back to Home
-          </Link>
-          <ThemeToggle />
-        </nav>
-      </header>
+    <div className="portfolio-page stack-page min-h-screen">
+      <SiteHeader />
+      <main className="mx-auto max-w-6xl px-6 pb-28">
+        <div className="page-intro page-enter grid gap-8 py-16 lg:grid-cols-[1fr_300px] lg:items-end lg:py-24">
+          <div>
+            <p className="mb-5 text-sm font-semibold text-[var(--accent)]">The toolkit</p>
+            <h1>Tech Stack</h1>
+          </div>
+          <p className="max-w-xs text-base leading-relaxed text-[var(--muted)]">Technologies and platforms used across development, delivery, and ongoing website work.</p>
+        </div>
 
-      <main className="mx-auto max-w-4xl px-6 py-16">
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          style={display}
-          className="text-4xl font-bold tracking-tight sm:text-5xl"
-        >
-          Tech Stack
-        </motion.h1>
-
-        <div className="mt-12 space-y-10">
-          {techStackCategories.map((group, gi) => (
-            <motion.div
-              key={group.category}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.4, delay: gi * 0.05 }}
-            >
-              <h2 style={mono} className="mb-4 text-xs font-medium uppercase tracking-[0.15em] text-[var(--muted)]">
-                {group.category}
-              </h2>
-              <div className="flex flex-wrap gap-2.5">
-                {group.items.map((tech) => (
-                  <span
-                    key={tech}
-                    style={mono}
-                    className="rounded-md border border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
+        <div className="stack-index">
+          {techStackCategories.map((group) => (
+            <Reveal key={group.category}>
+              <section className="stack-group grid gap-5 py-10 md:grid-cols-[minmax(230px,34%)_1fr] md:gap-10 md:py-14" aria-labelledby={`category-${group.category.replace(/\W+/g, "-")}`}>
+                <h2 id={`category-${group.category.replace(/\W+/g, "-")}`} className="text-2xl font-semibold tracking-tight sm:text-3xl">{group.category}</h2>
+                <ul className="stack-items flex flex-wrap items-start gap-3">
+                  {group.items.map((tech) => <li key={tech} className="tech-pill px-4 py-3 text-sm font-medium leading-snug sm:text-base">{tech}</li>)}
+                </ul>
+              </section>
+            </Reveal>
           ))}
         </div>
+
+        <div className="stack-next mt-24 flex flex-col gap-6 bg-[var(--accent)] p-8 text-[var(--bg)] sm:flex-row sm:items-end sm:justify-between sm:p-12">
+          <p style={{ fontFamily: "var(--font-display)" }} className="max-w-lg text-4xl uppercase leading-tight sm:text-5xl">See the work behind the stack.</p>
+          <Link href="/projects" className="inline-flex shrink-0 items-center gap-2 text-sm font-bold underline underline-offset-4">Explore projects <ArrowUpRight size={18} /></Link>
+        </div>
+        <div className="mt-16 text-sm text-[var(--muted)]"><Link href="/" className="hover:text-[var(--accent)]">← Back to home</Link></div>
       </main>
     </div>
   );
